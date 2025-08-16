@@ -102,6 +102,9 @@
                             </div>
                         </div>
                     </div>
+
+                    <x-report-actions :group="$group" :report="$r" />
+
                 @endforeach
             </div>
 
