@@ -91,6 +91,8 @@
                                 @endif
                             </div>
                         </div>
+
+
                     
                         {{-- Right column: actions --}}
                         <div class="shrink-0 text-right space-y-2">
@@ -107,18 +109,22 @@
                                 </form>
                             @endif
                     
-                            <div class="text-sm">
+                            <div class="text-sm space-x-2">
                                 @if(in_array($g->id, $myGroupIds ?? []))
-                                <a class="underline" href="{{ route('groups.materials.index', $g) }}">Materials</a>
+                                    <a class="underline" href="{{ route('groups.materials.index', $g) }}">Materials</a>
                                 @endif
-
+                            
                                 <a class="underline" href="{{ route('groups.sessions.index', $g) }}">Sessions</a>
-                                
-                                <a class="underline ml-2" href="{{ route('groups.tasks.index', $g) }}">Study Tasks</a>
-
+                                <a class="underline" href="{{ route('groups.tasks.index', $g) }}">Study Tasks</a>
                                 <a class="text-blue-600 underline" href="{{ route('groups.contributions.index', $g) }}">Contributions</a>
-
+                            
+                                @can('viewAny', [\App\Models\Report::class, $g])
+                                    <a href="{{ route('groups.reports.index', $g) }}" class="underline text-red-600">
+                                        Moderation
+                                    </a>
+                                @endcan
                             </div>
+                            
                         </div>
                     </div>
                     

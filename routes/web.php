@@ -13,6 +13,8 @@ use App\Http\Controllers\ContributionCommentController;
 use App\Http\Controllers\GroupModeratorController;
 use App\Http\Controllers\ContributionEndorseController;
 use App\Http\Controllers\GroupMaterialPinController;
+use App\Http\Controllers\ReportsController;
+
 
 
 
@@ -81,6 +83,14 @@ Route::middleware('auth')->group(function () {
 
         Route::post('materials/{material}/pin',  [GroupMaterialPinController::class, 'store'])->name('groups.materials.pin');
         Route::delete('materials/{material}/pin', [GroupMaterialPinController::class, 'destroy'])->name('groups.materials.unpin');
+
+        Route::get('reports', [ReportsController::class, 'index'])->name('groups.reports.index');
+        Route::post('reports', [ReportsController::class, 'store'])->name('groups.reports.store');
+        Route::get('reports/{report}', [ReportsController::class, 'show'])->name('groups.reports.show');
+
+        Route::post('reports/{report}/dismiss', [ReportsController::class, 'dismiss'])->name('groups.reports.dismiss');
+        Route::post('reports/{report}/action', [ReportsController::class, 'takeAction'])->name('groups.reports.action');
+
 
 
     });

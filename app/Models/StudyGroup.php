@@ -91,4 +91,10 @@ class StudyGroup extends Model
     {
         return $this->isStaff($user);
     }
+
+    public function reports()
+{
+    return $this->hasMany(\App\Models\Report::class);
+}
+
 }

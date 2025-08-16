@@ -89,6 +89,9 @@
             @endif
         @endcan
 
+        <x-report-button :group="$group" type="contribution" :id="$contribution->id" />
+       
+
         @if ($contribution->accepted_at)
             <div class="text-sm text-green-700">
                 Accepted {{ $contribution->accepted_at?->diffForHumans() }}
@@ -120,6 +123,8 @@
                         {{ $cm->user->name ?? 'User' }} • {{ $cm->created_at->diffForHumans() }}
                     </div>
                     <div class="mt-1">{!! nl2br(e($cm->body)) !!}</div>
+
+                    <x-report-button :group="$group" type="comment" :id="$cm->id" />
 
                     @can('delete', $cm)
                     <form method="POST" action="{{ route('groups.contributions.comments.destroy', [$group, $contribution, $cm]) }}"

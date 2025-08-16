@@ -70,7 +70,39 @@
                 </div>
             </div>
 
-            {{-- (Next step) Dismiss / Action buttons will go here --}}
+            @can('update', $report)
+            <div class="p-4 border rounded bg-white dark:bg-gray-900">
+                <form method="POST" action="{{ route('groups.reports.action', [$group, $report]) }}" class="inline-flex items-center gap-2">
+                    @csrf
+                    <input type="hidden" name="delete_item" value="0">
+                    <input type="text" name="note" class="border rounded px-2 py-1 text-sm" placeholder="Moderator note (optional)">
+                    <button type="submit" class="px-3 py-1 border rounded text-sm"
+                        onclick="return confirm('Mark as Action taken?')">
+                        Mark Action Taken
+                    </button>
+                </form>
+
+                <form method="POST" action="{{ route('groups.reports.action', [$group, $report]) }}" class="inline-flex items-center gap-2 ml-3">
+                    @csrf
+                    <input type="hidden" name="delete_item" value="1">
+                    <input type="text" name="note" class="border rounded px-2 py-1 text-sm" placeholder="Note (deleting item)">
+                    <button type="submit" class="px-3 py-1 border rounded text-sm text-red-700"
+                        onclick="return confirm('Delete the reported item and mark Action taken? This cannot be undone.')">
+                        Delete Item & Mark
+                    </button>
+                </form>
+
+                <form method="POST" action="{{ route('groups.reports.dismiss', [$group, $report]) }}" class="inline-flex items-center gap-2 ml-3">
+                    @csrf
+                    <input type="text" name="note" class="border rounded px-2 py-1 text-sm" placeholder="Dismiss note (optional)">
+                    <button type="submit" class="px-3 py-1 border rounded text-sm"
+                        onclick="return confirm('Dismiss this report?')">
+                        Dismiss
+                    </button>
+                </form>
+            </div>
+            @endcan
+
         </div>
     </div>
 </x-app-layout>

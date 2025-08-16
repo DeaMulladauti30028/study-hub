@@ -145,7 +145,9 @@ function mat_category($mime) {
                                         </form>
                                     @endif
                                 @endcan
-                            
+
+                                <x-report-button :group="$group" type="material" :id="$m->id" />
+                                
                                 <a class="underline" href="{{ route('groups.materials.download', [$group, $m]) }}">Download</a>
                             </div>
                             
