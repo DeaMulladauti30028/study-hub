@@ -27,10 +27,25 @@
                 </select>
             </div>
         
-            @if (request()->has('filter') || request()->has('sort'))
+            <!-- NEW: search -->
+            <div class="flex items-center gap-2">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ request('q') }}"
+                    placeholder="Search contributions…"
+                    class="border rounded px-3 py-2 w-64"
+                />
+                <button class="px-3 py-2 border rounded">Search</button>
+            </div>
+        
+            @if (request()->has('filter') || request()->has('sort') || request()->filled('q'))
                 <a href="{{ route('groups.contributions.index', $group) }}" class="text-sm underline">Reset</a>
             @endif
         </form>
+        
+
+        
 
         <div class="flex justify-end">
             <a class="px-3 py-2 rounded bg-blue-600 text-white" href="{{ route('groups.contributions.create', $group) }}">

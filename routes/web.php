@@ -14,6 +14,7 @@ use App\Http\Controllers\GroupModeratorController;
 use App\Http\Controllers\ContributionEndorseController;
 use App\Http\Controllers\GroupMaterialPinController;
 use App\Http\Controllers\ReportsController;
+use App\Http\Controllers\GroupSearchController;
 
 
 
@@ -90,6 +91,8 @@ Route::middleware('auth')->group(function () {
 
         Route::post('reports/{report}/dismiss', [ReportsController::class, 'dismiss'])->name('groups.reports.dismiss');
         Route::post('reports/{report}/action', [ReportsController::class, 'takeAction'])->name('groups.reports.action');
+
+        Route::get('search', [GroupSearchController::class, 'index'])->name('groups.search.index');
 
 
 

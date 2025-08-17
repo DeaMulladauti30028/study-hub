@@ -12,40 +12,48 @@ use App\Http\Requests\UpdateContributionRequest;
 
 class ContributionController extends Controller
 {
-            // GET /groups/{group}/contributions
-        public function index(StudyGroup $group){
+    public function index(StudyGroup $group)
+{
+    // Membership gate (you can switch to 'viewAny' if you have it)
+    $this->authorize('create', [Contribution::class, $group]);
 
-            $this->authorize('create', [Contribution::class, $group]); // membership gate
+    $filter = request('filter'); // 'accepted' | 'mine' | null
+    $sort   = request('sort');   // 'helpful' | 'newest' | 'oldest'
+    $q      = request('q');      // <-- NEW: search query
 
-            $filter = request('filter'); // 'accepted' | 'mine' | null
-            $sort   = request('sort');   // 'helpful' | 'newest' | 'oldest'
+    $query = Contribution::with('user')
+        ->withCount('helpfuls')
+        ->withCount('comments')
+        ->where('study_group_id', $group->id)
+        // --- NEW: simple LIKE search over title + content ---
+        ->when($q, function ($query, $q) {
+            $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $q) . '%';
+            $query->where(function ($sub) use ($like) {
+                $sub->where('title', 'like', $like)
+                    ->orWhere('content', 'like', $like);
+            });
+        });
 
-            $query = Contribution::with('user')
-                ->withCount('helpfuls')
-                ->withCount('comments')
-                ->where('study_group_id', $group->id);
-
-            // Filters
-            if ($filter === 'accepted') {
-                $query->where('is_accepted', true);
-            } elseif ($filter === 'mine') {
-                $query->where('user_id', auth()->id());
-            }
-
-            // Sorting
-            if ($sort === 'helpful') {
-                $query->orderByDesc('helpfuls_count')->orderByDesc('created_at');
-            } elseif ($sort === 'oldest') {
-                $query->orderBy('created_at');
-            } else { // default: newest
-                $query->orderByDesc('created_at');
-            }
-
-            $items = $query->paginate(12)->appends(request()->query());
-
-        return view('groups.contributions.index', compact('group', 'items'));
-
+    // Filters
+    if ($filter === 'accepted') {
+        $query->where('is_accepted', true);
+    } elseif ($filter === 'mine') {
+        $query->where('user_id', auth()->id());
     }
+
+    // Sorting
+    if ($sort === 'helpful') {
+        $query->orderByDesc('helpfuls_count')->orderByDesc('created_at');
+    } elseif ($sort === 'oldest') {
+        $query->orderBy('created_at');
+    } else {
+        $query->orderByDesc('created_at'); // default: newest
+    }
+
+    $items = $query->paginate(12)->withQueryString(); // keep q/filter/sort
+
+    return view('groups.contributions.index', compact('group', 'items', 'q'));
+}
 
     // GET /groups/{group}/contributions/create
     public function create(StudyGroup $group)
