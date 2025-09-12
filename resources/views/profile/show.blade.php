@@ -1,4 +1,15 @@
 <x-app-layout>
+
+        @if (session('ok'))
+        <x-toast :message="session('ok')" />
+        @endif
+        @if (session('status') === 'profile-updated')
+        <x-toast message="Profile updated." />
+        @endif
+        @if ($errors->any())
+        <x-toast type="error" message="There was a problem saving your changes." />
+        @endif
+
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">My Profile</h2>
     </x-slot>
@@ -36,56 +47,44 @@
             <div class="grid md:grid-cols-3 gap-6">
 
                 {{-- My Groups --}}
-                <div class="bg-white shadow-sm rounded-2xl">
-                    <div class="px-4 py-3 border-b">
-                        <h3 class="text-sm font-semibold">My Groups</h3>
-                    </div>
-                    <div class="p-4">
-                        @forelse($groups as $g)
-                            <a href="{{ route('groups.show', $g) }}"
-                               class="block p-3 rounded-xl hover:bg-gray-50 transition">
-                                <div class="flex items-center justify-between">
-                                    <div class="font-medium truncate">{{ $g->name }}</div>
-                                    @if(optional($g->pivot)->is_moderator)
-                                        <span class="text-xs px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">Moderator</span>
-                                    @endif
-                                </div>
-                            </a>
-                        @empty
-                            <div class="text-center py-8">
-                                <div class="font-medium">No groups yet</div>
-                                <div class="text-sm text-gray-600">Join or create a group to get started.</div>
-                            </div>
-                        @endforelse
-                    </div>
-                </div>
+                <x-card title="My Groups">
+                    @forelse($groups as $g)
+                        <a href="{{ route('groups.show', $g) }}"
+                           class="block p-3 rounded-xl hover:bg-gray-50 transition">
+                            <div class="flex items-center justify-between">
+                                <div class="font-medium truncate">{{ $g->name }}</div>
+                                @if(optional($g->pivot)->is_moderator)
+                                <x-badge tone="info">Moderator</x-badge>
 
+                                @endif
+                            </div>
+                        </a>
+                    @empty
+                        <x-empty-state
+                            title="No groups yet"
+                            desc="Join or create a group to get started."
+                        />
+                    @endforelse
+                </x-card>
+            
                 {{-- My Contributions --}}
-                <div class="bg-white shadow-sm rounded-2xl">
-                    <div class="px-4 py-3 border-b">
-                        <h3 class="text-sm font-semibold">My Contributions</h3>
-                    </div>
-                    <div class="p-4">
-                        @forelse($contributions as $c)
-                            <div class="p-3 rounded-xl hover:bg-gray-50 transition">
-                                <div class="font-medium truncate">{{ $c->title ?? 'Untitled' }}</div>
-                                <div class="text-xs text-gray-500 mt-0.5">{{ $c->created_at->diffForHumans() }}</div>
-                            </div>
-                        @empty
-                            <div class="text-center py-8">
-                                <div class="font-medium">No contributions yet</div>
-                                <div class="text-sm text-gray-600">Share your first helpful note.</div>
-                            </div>
-                        @endforelse
-                    </div>
-                </div>
-
+                <x-card title="My Contributions">
+                    @forelse($contributions as $c)
+                        <div class="p-3 rounded-xl hover:bg-gray-50 transition">
+                            <div class="font-medium truncate">{{ $c->title ?? 'Untitled' }}</div>
+                            <div class="text-xs text-gray-500 mt-0.5">{{ $c->created_at->diffForHumans() }}</div>
+                        </div>
+                    @empty
+                        <x-empty-state
+                            title="No contributions yet"
+                            desc="Share your first helpful note."
+                        />
+                    @endforelse
+                </x-card>
+            
                 {{-- My Tasks --}}
-                <div class="bg-white shadow-sm rounded-2xl">
-                    <div class="px-4 py-3 border-b">
-                        <h3 class="text-sm font-semibold">My Tasks</h3>
-                    </div>
-                    <div class="p-4 space-y-3">
+                <x-card title="My Tasks">
+                    <div class="space-y-3">
                         <div class="text-sm text-gray-700">
                             You’ve completed
                             <span class="font-semibold">{{ $tasksDone }}</span>
@@ -93,23 +92,25 @@
                             <span class="font-semibold">{{ $tasksTotal }}</span>
                             tasks.
                         </div>
-                        {{-- Link to your tasks index if you have it; otherwise remove this --}}
-                        @if(Route::has('tasks.index'))
-                            <a href="{{ route('tasks.index') }}" class="inline-flex px-3 py-2 rounded-xl border hover:bg-gray-50">
+            
+                        @if(Route::has('tasks.index') && $tasksTotal > 0)
+                            <a href="{{ route('tasks.index') }}"
+                               class="inline-flex px-3 py-2 rounded-xl border hover:bg-gray-50">
                                 View tasks
                             </a>
                         @endif
-
+            
                         @if($tasksTotal === 0)
-                            <div class="text-center py-6 border rounded-xl">
-                                <div class="font-medium">No tasks assigned</div>
-                                <div class="text-sm text-gray-600">Once you join groups with tasks, they’ll show up here.</div>
-                            </div>
+                            <x-empty-state
+                                title="No tasks assigned"
+                                desc="Once you join groups with tasks, they’ll show up here."
+                            />
                         @endif
                     </div>
-                </div>
-
+                </x-card>
+            
             </div>
+            
         </div>
     </div>
 </x-app-layout>

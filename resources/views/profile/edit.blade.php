@@ -1,4 +1,15 @@
 <x-app-layout>
+
+    @if (session('ok'))
+    <x-toast :message="session('ok')" />
+    @endif
+    @if (session('status') === 'profile-updated')
+    <x-toast message="Profile updated." />
+    @endif
+    @if ($errors->any())
+    <x-toast type="error" message="There was a problem saving your changes." />
+    @endif
+
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             {{ __('Profile') }}
