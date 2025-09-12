@@ -19,6 +19,19 @@
                 @error('content') <div class="text-red-600 text-sm">{{ $message }}</div> @enderror
             </div>
 
+            {{-- Tags (optional, comma-separated) --}}
+            <div class="mt-3">
+                <label for="tags_csv" class="block text-sm font-medium">Tags</label>
+                <input id="tags_csv" name="tags_csv" type="text"
+                    value="{{ old('tags_csv') }}"
+                    placeholder="e.g. math, slides, exam prep"
+                    class="mt-1 w-full border rounded px-3 py-2">
+                <p class="mt-1 text-xs text-gray-500">Comma-separated (max ~20 tags).</p>
+                @error('tags') <div class="text-sm text-red-600">{{ $message }}</div> @enderror
+                @error('tags_csv') <div class="text-sm text-red-600">{{ $message }}</div> @enderror
+            </div>
+
+
             <div>
                 <label class="block text-sm font-medium">File (optional)</label>
                 <input type="file" name="file" class="w-full">

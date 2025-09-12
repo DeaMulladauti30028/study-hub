@@ -46,6 +46,16 @@
                                             {{ \Illuminate\Support\Str::limit($c->content, 140) }}
                                         </div>
                                     @endif
+                                    @if($c->tags->isNotEmpty())
+                                    <div class="mt-1 flex flex-wrap gap-1">
+                                        @foreach($c->tags as $tag)
+                                            <a href="{{ route('groups.contributions.index', [$group, 'tag' => $tag->slug]) }}"
+                                            class="px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200">
+                                            #{{ $tag->name }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
                                 </a>
                             @endforeach
                         </div>
@@ -62,6 +72,17 @@
                             @foreach($materials as $m)
                                 <div class="p-3 border rounded">
                                     <div class="font-medium">{{ $m->title ?? 'Untitled material' }}</div>
+                                    @if($m->tags->isNotEmpty())
+                                            <div class="mt-1 flex flex-wrap gap-1">
+                                                @foreach($m->tags as $tag)
+                                                    <a href="{{ route('groups.materials.index', [$group, 'tag' => $tag->slug]) }}"
+                                                    class="px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200">
+                                                    #{{ $tag->name }}
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        @endif
+
                                     <div class="text-xs text-gray-500">
                                         {{ $m->created_at?->diffForHumans() }}
                                         @if($m->mime_type) • {{ $m->mime_type }} @endif

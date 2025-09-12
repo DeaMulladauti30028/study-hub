@@ -3,14 +3,19 @@
 namespace App\Policies;
 
 use App\Models\{GroupMaterial, StudyGroup, User};
+use Illuminate\Auth\Access\HandlesAuthorization;
 
 class GroupMaterialPolicy
 {
+    use HandlesAuthorization;
+
     /**
      * Member check (owner counts as member)
      */
     protected function isMember(User $user, StudyGroup $group): bool
     {
+        if (!$group) return false;
+
         $isOwner = (int) $group->owner_id === (int) $user->id;
 
         return $isOwner || $group->members()->where('users.id', $user->id)->exists();
@@ -22,64 +27,85 @@ class GroupMaterialPolicy
      */
     protected function isStaff(User $user, StudyGroup $group): bool
     {
+        if (!$group) return false;
+
         if (method_exists($group, 'isStaff')) {
             return $group->isStaff($user);
         }
+
         return (int) $group->owner_id === (int) $user->id;
     }
 
-    // List materials in a group
-    public function index(User $user, StudyGroup $group): bool
+    /**
+     * Authorize listing materials for a specific group.
+     * Matches: authorize('viewAny', [GroupMaterial::class, $group])
+     */
+    public function viewAny(User $user, StudyGroup $group): bool
     {
         return $this->isMember($user, $group);
     }
 
-    // Optional: Laravel naming for listing
-    // public function viewAny(User $user, StudyGroup $group): bool
-    // {
-    //     return $this->isMember($user, $group);
-    // }
-
-    // Upload
+    /**
+     * Upload
+     * Matches: authorize('create', [GroupMaterial::class, $group])
+     */
     public function create(User $user, StudyGroup $group): bool
     {
         return $this->isMember($user, $group);
     }
 
-    // VIEW (used by inline preview)
+    /**
+     * View a specific material (used by inline preview, etc.)
+     * Matches: authorize('view', $material)
+     */
     public function view(User $user, GroupMaterial $material): bool
     {
-        return $this->isMember($user, $material->group);
+        return $material->group
+            && $this->isMember($user, $material->group);
     }
 
-    // Download
+    /**
+     * Download
+     * Matches: authorize('download', $material)
+     */
     public function download(User $user, GroupMaterial $material): bool
     {
-        return $this->isMember($user, $material->group);
+        return $this->view($user, $material);
     }
 
     /**
      * Delete:
      * - author can delete own
      * - staff (owner/moderator) can delete any (moderation)
+     * Matches: authorize('delete', $material)
      */
     public function delete(User $user, GroupMaterial $material): bool
     {
-        return ((int) $material->user_id === (int) $user->id)
-            || $this->isStaff($user, $material->group);
+        $group = $material->group;
+        if (!$group) return false;
+
+        $isUploader   = (int) $material->user_id === (int) $user->id;
+        $isGroupStaff = $this->isStaff($user, $group);
+
+        return $isUploader || $isGroupStaff;
     }
 
     /**
-     * Optional: Pin/Unpin (use if you add a `pinned_at` or `is_pinned` column)
+     * Optional: Pin/Unpin (if you use pinned_at or is_pinned)
+     * Matches: authorize('pin', $material) / authorize('unpin', $material)
      */
-    public function pin(User $user, GroupMaterial $material): bool {
-        return method_exists($material->group, 'isStaff')
-            ? $material->group->isStaff($user)
-            : (int)$material->group->owner_id === (int)$user->id;
+    public function pin(User $user, GroupMaterial $material): bool
+    {
+        $group = $material->group;
+        if (!$group) return false;
+
+        return method_exists($group, 'isStaff')
+            ? $group->isStaff($user)
+            : (int) $group->owner_id === (int) $user->id;
     }
-    
-    public function unpin(User $user, GroupMaterial $material): bool {
+
+    public function unpin(User $user, GroupMaterial $material): bool
+    {
         return $this->pin($user, $material);
     }
-    
 }

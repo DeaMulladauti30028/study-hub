@@ -3,6 +3,18 @@
         <h2 class="font-semibold text-xl">{{ $contribution->title }}</h2>
     </x-slot>
 
+    @if($contribution->tags->isNotEmpty())
+    <div class="mt-2 flex flex-wrap gap-1">
+        @foreach($contribution->tags as $tag)
+            <a href="{{ route('groups.contributions.index', [$group, 'tag' => $tag->slug]) }}"
+               class="px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200">
+               #{{ $tag->name }}
+            </a>
+        @endforeach
+    </div>
+    @endif
+
+
     @can('update', $contribution)
     <div class="flex gap-2">
         <a class="px-3 py-2 rounded bg-blue-600 text-white" href="{{ route('groups.contributions.edit', [$group, $contribution]) }}">Edit</a>
@@ -29,6 +41,7 @@
                 </ul>
             </div>
         @endif
+
 
         <div class="text-sm text-gray-500">
             {{ $contribution->user->name ?? 'User' }} •

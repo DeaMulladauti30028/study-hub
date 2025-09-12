@@ -16,44 +16,30 @@ class GroupSearchController extends Controller
 
     public function index(StudyGroup $group, Request $request)
     {
-        // simple membership gate — reuse your contribution create gate
+        // Membership gate (reuse contribution create policy)
         $this->authorize('create', [Contribution::class, $group]);
 
         $q = trim((string) $request->query('q', ''));
-        $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $q) . '%';
 
-        $contribs = collect();
-        $materials = collect();
-
-        if ($q !== '') {
-            $contribs = Contribution::query()
+        $contribs = $q === '' ? collect() :
+            Contribution::query()
                 ->where('study_group_id', $group->id)
-                ->where(function ($sub) use ($like) {
-                    $sub->where('title', 'like', $like)
-                        ->orWhere('content', 'like', $like);
-                })
-                ->with('user:id,name')
+                ->search($q)
+                ->with(['user:id,name', 'tags:id,name,slug'])
                 ->withCount(['helpfuls', 'comments'])
                 ->orderByDesc('created_at')
                 ->limit(20)
                 ->get();
 
-            $materials = GroupMaterial::query()
+        $materials = $q === '' ? collect() :
+            GroupMaterial::query()
                 ->where('study_group_id', $group->id)
-                ->where(function ($sub) use ($like) {
-                    $sub->where('title', 'like', $like)
-                        ->orWhere('mime_type', 'like', $like);
-                })
+                ->search($q)
+                ->with('tags:id,name,slug')
                 ->orderByDesc('created_at')
                 ->limit(20)
                 ->get();
-        }
 
-        return view('groups.search.index', [
-            'group'     => $group,
-            'q'         => $q,
-            'contribs'  => $contribs,
-            'materials' => $materials,
-        ]);
+        return view('groups.search.index', compact('group','q','contribs','materials'));
     }
 }
