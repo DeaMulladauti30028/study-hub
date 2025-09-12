@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Storage; 
 
 class ProfileController extends Controller
 {
@@ -25,18 +26,33 @@ class ProfileController extends Controller
      * Update the user's profile information.
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
-    {
-        $request->user()->fill($request->validated());
+{
+    $user = $request->user();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
+    // Validate file (keep out of FormRequest to avoid mass-assign)
+    $request->validate([
+        'avatar' => ['nullable', 'image', 'max:2048'],
+    ]);
 
-        $request->user()->save();
+    // Save safe scalar fields (includes bio now)
+    $user->fill($request->safe()->only(['name', 'email', 'bio']));
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+    if ($user->isDirty('email')) {
+        $user->email_verified_at = null;
     }
 
+    // Upload avatar if provided
+    if ($request->hasFile('avatar')) {
+        if ($user->avatar_path) {
+            Storage::disk('public')->delete($user->avatar_path); // best-effort cleanup
+        }
+        $user->avatar_path = $request->file('avatar')->store('avatars', 'public');
+    }
+
+    $user->save();
+
+    return Redirect::route('profile.edit')->with('status', 'profile-updated');
+}
     /**
      * Delete the user's account.
      */
