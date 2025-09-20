@@ -42,4 +42,54 @@ class GroupSearchController extends Controller
 
         return view('groups.search.index', compact('group','q','contribs','materials'));
     }
+
+    public function global(Request $request)
+    {
+        $user = $request->user();
+        $q = trim((string) $request->query('q', ''));
+
+        if ($q === '') {
+            return view('search.index', [
+                'q' => $q,
+                'groups' => collect(),
+                'materials' => collect(),
+                'tasks' => collect(),
+                'contribs' => collect(),
+            ]);
+        }
+
+        // limit to groups the user belongs to
+        $groupIds = $user->studyGroups()->pluck('study_groups.id');
+
+        $groups = StudyGroup::query()
+            ->whereIn('id', $groupIds)
+            ->where('name', 'like', "%{$q}%")
+            ->orderBy('name')
+            ->limit(20)->get();
+
+        $materials = GroupMaterial::query()
+            ->whereIn('study_group_id', $groupIds)
+            ->when(method_exists(GroupMaterial::class, 'search'),
+                fn($qq)=>$qq->search($q),
+                fn($qq)=>$qq->where('title','like',"%{$q}%"))
+            ->with('tags:id,name,slug','group:id,name')
+            ->latest()->limit(20)->get();
+
+        $tasks = Assignment::query()
+            ->whereIn('study_group_id', $groupIds)
+            ->where('title','like',"%{$q}%")
+            ->with('studyGroup:id,name')
+            ->latest()->limit(20)->get();
+
+        $contribs = Contribution::query()
+            ->whereIn('study_group_id', $groupIds)
+            ->when(method_exists(Contribution::class, 'search'),
+                fn($qq)=>$qq->search($q),
+                fn($qq)=>$qq->where('title','like',"%{$q}%"))
+            ->with(['user:id,name','studyGroup:id,name'])
+            ->latest()->limit(20)->get();
+
+        return view('search.index', compact('q','groups','materials','tasks','contribs'));
+    }
+
 }

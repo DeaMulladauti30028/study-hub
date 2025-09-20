@@ -13,17 +13,6 @@
                         @csrf
 
                         <div>
-                            <label class="block text-sm mb-1">Course</label>
-                            <select name="course_id" class="w-full rounded border-gray-300" required>
-                                <option value="" disabled selected>— Select a course —</option>
-                                @foreach($courses as $c)
-                                    <option value="{{ $c->id }}">{{ $c->title }} ({{ $c->code }})</option>
-                                @endforeach
-                            </select>
-                            @error('course_id') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
                             <label class="block text-sm mb-1">Group name</label>
                             <input name="name" value="{{ old('name') }}" class="w-full rounded border-gray-300" required>
                             @error('name') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror

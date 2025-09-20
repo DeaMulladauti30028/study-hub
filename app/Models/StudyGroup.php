@@ -9,13 +9,7 @@ class StudyGroup extends Model
 {
     use HasFactory;
 
-    // Add 'owner_id' if you set it via mass assignment (e.g., on create)
-    protected $fillable = ['course_id', 'name', 'description', 'owner_id'];
-
-    public function course()
-    {
-        return $this->belongsTo(Course::class);
-    }
+    protected $fillable = ['name', 'description', 'owner_id'];
 
     /**
      * Members pivot now explicitly uses 'study_group_user' and carries 'is_moderator'
@@ -39,7 +33,7 @@ class StudyGroup extends Model
 
     public function sessions()
     {
-        return $this->hasMany(GroupSession::class); 
+        return $this->hasMany(GroupSession::class);
     }
 
     public function nextSession()
@@ -57,6 +51,18 @@ class StudyGroup extends Model
     public function owner()
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function reports()
+    {
+        return $this->hasMany(\App\Models\Report::class);
+    }
+
+    public function categories()
+    {
+        // Pivot is category_group(group_id, category_id)
+        return $this->belongsToMany(\App\Models\Category::class, 'category_group', 'group_id', 'category_id')
+                    ->withTimestamps();
     }
 
     // ---------- Helpers ----------
@@ -84,17 +90,8 @@ class StudyGroup extends Model
         return $this->isOwner($user) || $this->isModerator($user);
     }
 
-    /**
-     * Back-compat alias used elsewhere in your code
-     */
     public function isOwnerOrModerator(User $user): bool
     {
         return $this->isStaff($user);
     }
-
-    public function reports()
-{
-    return $this->hasMany(\App\Models\Report::class);
-}
-
 }

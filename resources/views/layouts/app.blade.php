@@ -1,36 +1,34 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{ config('app.name', 'Study Hub') }}</title>
+@vite(['resources/css/app.css','resources/js/app.js'])
+</head>
+<body class="min-h-dvh bg-gray-50 text-gray-800 antialiased">
+<div id="app" class="min-h-dvh flex flex-col">
+@include('layouts.navigation')
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+<!-- Page Header (optional) -->
+@isset($header)
+<header class="bg-white border-b border-gray-200/80">
+<div class="max-w-6xl mx-auto px-6 py-5">
+{{ $header }}
+</div>
+</header>
+@endisset
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+<!-- Page Content -->
+<main class="flex-1">
+<div class="max-w-6xl mx-auto px-6 py-8 md:py-10">
+{{ $slot ?? '' }}
+@yield('content')
+</div>
+</main>
 
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
-            @include('layouts.navigation')
-
-            <!-- Page Heading -->
-            @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
-
-            <!-- Page Content -->
-            <main>
-                {{ $slot }}
-            </main>
-        </div>
-    </body>
+<!-- Toast container (top-right) -->
+<div id="toast-root" class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+</div>
+</body>
 </html>

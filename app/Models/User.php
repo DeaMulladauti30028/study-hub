@@ -72,6 +72,11 @@ class User extends Authenticatable
         return $this->belongsToMany(\App\Models\Contribution::class, 'contribution_helpfuls')->withTimestamps();
     }
 
+    public function preferredCategories()
+{
+    return $this->belongsToMany(Category::class, 'category_user')->withTimestamps();
+}
+
     
 
 }

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Storage; 
+use App\Models\Contribution;
 
 class ProfileController extends Controller
 {
@@ -31,7 +32,7 @@ class ProfileController extends Controller
 
     // Validate file (keep out of FormRequest to avoid mass-assign)
     $request->validate([
-        'avatar' => ['nullable', 'image', 'max:2048'],
+        'avatar' => ['nullable', 'image', 'max:8192'],
     ]);
 
     // Save safe scalar fields (includes bio now)
@@ -73,4 +74,24 @@ class ProfileController extends Controller
 
         return Redirect::to('/');
     }
+
+    public function show(Request $request): \Illuminate\View\View
+{
+    $user = $request->user();
+
+    $groups = $user->studyGroups()
+        ->latest()
+        ->take(6)
+        ->get();
+
+    $contributions = class_exists(Contribution::class)
+        ? Contribution::where('user_id', $user->id)->latest()->take(6)->get()
+        : collect();
+
+    $tasksTotal = $user->assignments()->count();
+    $tasksDone  = $user->assignments()->whereNotNull('assignment_user.done_at')->count();
+
+    return view('profile.show', compact('user', 'groups', 'contributions', 'tasksTotal', 'tasksDone'));
+}
+
 }
